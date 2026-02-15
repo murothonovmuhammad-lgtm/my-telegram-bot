@@ -1,0 +1,58 @@
+import asyncio
+import logging
+import sys
+
+from aiogram import Bot, Dispatcher
+from aiogram.client.default import DefaultBotProperties
+from aiogram.enums import ParseMode
+from aiogram.filters import CommandStart
+from aiogram.types import Message
+from deep_translator import GoogleTranslator
+from pypinyin import lazy_pinyin  
+
+TOKEN = "8588520035:AAH36RWgimWM-Zde_mBYjxvlrC2-LdYqr4Q"  
+
+dp = Dispatcher()
+
+@dp.message(CommandStart())
+async def start(message: Message):
+    await message.answer(
+        "👋 Salom!\n"
+        "Matn yuboring — men uni 🇬🇧 Inglizcha, 🇷🇺 Ruscha, 🇺🇿 O'zbekcha va 🇨🇳 Xitoycha (Pinyin) qilaman."
+    )
+
+@dp.message()
+async def translate(message: Message):
+    try:
+        text = message.text
+
+        en = GoogleTranslator(source="auto", target="en").translate(text)
+        ru = GoogleTranslator(source="auto", target="ru").translate(text)
+        uz = GoogleTranslator(source="auto", target="uz").translate(text)
+        zh = GoogleTranslator(source="auto", target="zh-CN").translate(text)
+
+        
+        zh_pinyin = ' '.join(lazy_pinyin(zh))
+
+        await message.answer(
+            f"📝 Matn:\n{text}\n\n"
+            f"🇬🇧 English:\n{en}\n\n"
+            f"🇷🇺 Русский:\n{ru}\n\n"
+            f"🇺🇿 Uzbekcha:\n{uz}\n\n"
+            f"🇨🇳 Xitoycha (Pinyin):\n{zh_pinyin}"
+        )
+
+    except Exception as e:
+        await message.answer(f"❌ Tarjima qilib bo‘lmadi\n\nXatolik: {e}")
+
+
+async def main():
+    bot = Bot(
+        token=TOKEN,
+        default=DefaultBotProperties(parse_mode=ParseMode.HTML)
+    )
+    await dp.start_polling(bot)
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+    asyncio.run(main())
